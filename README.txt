@@ -3,15 +3,15 @@ Author:        (original) Bruce E. Hall, w8bh.net (Original Version)
                (current) RAHinsley (VK2ARH), MJCulross (KD5RXT)
 Date:          (original) 13 Feb 2021
                (current) 25 Jun 2026
-Hardware:      ESP32-S2-mini, with ILI9341 TFT display
-Software:      Arduino IDE (currently 1.8.19) with additional board
-               packages & libraries (details below)
+Hardware:      ESP32-S2-mini or ESP32-S3-mini board, with ILI9341 TFT display
+Software:      Arduino IDE (version 1.8.19) with extra board
+               packages and libraries. See README.md for the full procedure.
 Legal:         Copyright (c) 2021 Bruce E. Hall.
                Open Source under the terms of the MIT License.
 
-Description:   Dual UTC/Local NTP Clock with TFT display. Time is refreshed via
-               NTP (both) and/or GPS. Status indicator for time freshness &
-               WiFi strength.
+Description:   Dual UTC/Local NTP Clock with TFT display. The clock gets the
+               time from NTP and/or GPS. Status indicators show the age of
+               the time and the Wi-Fi signal strength.
 
 Rev History:   11/27/20   Initial GitHub commit
                11/28/20   Added code to handle dropped WiFi connection

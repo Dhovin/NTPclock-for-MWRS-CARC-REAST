@@ -1,3 +1,3 @@
-This folder contains the files needed to get PCBs fabricated for the CARC v4 NTPclock kit.
-The zip files have been successfully sent to JLCPCB.
-The PCB files have been successfully sent to OshPark.
+This folder has the files for the PCB of the CARC v4 NTPclock kit.
+We sent the zip files to JLCPCB.
+We sent the PCB files to OshPark.

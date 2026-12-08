@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
-# Automated dependency & display-pin installer for NTP Dual Clock (CARC v4 / ESP32-S3-mini)
-# Requires Arduino CLI: https://arduino.github.io/arduino-cli/latest/installation/
+# This script installs the software for the NTP Dual Clock (CARC v4, LOLIN S3 Mini board).
+# It installs the board package, the libraries and the display pin settings.
+# It needs Arduino CLI: https://arduino.github.io/arduino-cli/latest/installation/
 
 set -euo pipefail
 
 if ! command -v arduino-cli >/dev/null 2>&1; then
-  echo "arduino-cli not found. Install it from: https://arduino.github.io/arduino-cli/latest/installation/"
-  echo "On macOS with Homebrew: brew install arduino-cli"
+  echo "arduino-cli is not installed. Install it from: https://arduino.github.io/arduino-cli/latest/installation/"
+  echo "On macOS with Homebrew, run: brew install arduino-cli"
   exit 1
 fi
 
-echo "Configuring Arduino CLI..."
+echo "Setting up Arduino CLI..."
 arduino-cli config init --overwrite 2>/dev/null || true
 arduino-cli config set board_manager.additional_urls "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
 arduino-cli core update-index
 
-echo "Installing ESP32 board package (3.3.10)..."
+echo "Installing the ESP32 board package 3.3.10..."
 arduino-cli core install esp32:esp32@3.3.10
 
 LIBRARIES=(
@@ -34,7 +35,7 @@ LIBRARIES=(
 )
 
 for lib in "${LIBRARIES[@]}"; do
-  echo "Installing library: $lib"
+  echo "Installing the library: $lib"
   arduino-cli lib install "$lib"
 done
 
@@ -43,7 +44,7 @@ USER_SETUP="$USER_DIR/libraries/TFT_eSPI/User_Setup.h"
 
 if [ -f "$USER_SETUP" ]; then
   if ! grep -q "CARC_V4_ESP32S3_MINI" "$USER_SETUP"; then
-    echo "Configuring TFT_eSPI User_Setup.h for CARC v4 (ESP32-S3-mini)..."
+    echo "Setting the CARC v4 display pins in User_Setup.h..."
     python3 - "$USER_SETUP" <<'PY'
 import re, sys
 path = sys.argv[1]
@@ -62,13 +63,13 @@ text = text.replace("//#define USE_HSPI_PORT", "#define USE_HSPI_PORT")
 with open(path, "w", encoding="utf-8") as f:
     f.write(text)
 PY
-    echo "Updated $USER_SETUP"
+    echo "Changed the file $USER_SETUP"
   else
-    echo "User_Setup.h already configured for CARC_V4_ESP32S3_MINI."
+    echo "User_Setup.h already has the CARC v4 display pins."
   fi
 else
-  echo "Warning: Could not find $USER_SETUP. Please configure TFT_eSPI User_Setup.h manually (see README.md)."
+  echo "Warning: The file $USER_SETUP is not found. Set the display pins by hand. See README.md."
 fi
 
 echo ""
-echo "Setup complete! Open NTP_Dual_Clock_MWRS_V4_x/NTP_Dual_Clock_MWRS_V4_x.ino in Arduino IDE."
+echo "Setup is complete. Open NTP_Dual_Clock_MWRS_V4_x/NTP_Dual_Clock_MWRS_V4_x.ino in Arduino IDE."

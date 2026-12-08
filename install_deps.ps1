@@ -1,26 +1,27 @@
-# Automated dependency & display-pin installer for NTP Dual Clock (CARC v4 / ESP32-S3-mini)
-# Requires Arduino CLI: https://arduino.github.io/arduino-cli/latest/installation/
+# This script installs the software for the NTP Dual Clock (CARC v4, LOLIN S3 Mini board).
+# It installs the board package, the libraries and the display pin settings.
+# It needs Arduino CLI: https://arduino.github.io/arduino-cli/latest/installation/
 
 $ErrorActionPreference = "Stop"
 
 if (-not (Get-Command arduino-cli -ErrorAction SilentlyContinue)) {
-    Write-Host "arduino-cli not found. Installing via winget..." -ForegroundColor Yellow
+    Write-Host "arduino-cli is not installed. Installing it with winget..." -ForegroundColor Yellow
     winget install ArduinoSA.CLI
     $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")
     if (-not (Get-Command arduino-cli -ErrorAction SilentlyContinue)) {
-        Write-Host "Please restart your terminal so arduino-cli is on PATH, then re-run this script." -ForegroundColor Cyan
+        Write-Host "Close this terminal. Open a new terminal. Run this script again." -ForegroundColor Cyan
         exit 0
     }
 }
 
-Write-Host "Configuring Arduino CLI..." -ForegroundColor Cyan
+Write-Host "Setting up Arduino CLI..." -ForegroundColor Cyan
 if (-not (Test-Path "$env:LOCALAPPDATA\Arduino15\arduino-cli.yaml")) {
     arduino-cli config init
 }
 arduino-cli config set board_manager.additional_urls "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
 arduino-cli core update-index
 
-Write-Host "Installing ESP32 board package (3.3.10)..." -ForegroundColor Cyan
+Write-Host "Installing the ESP32 board package 3.3.10..." -ForegroundColor Cyan
 arduino-cli core install esp32:esp32@3.3.10
 
 $libraries = @(
@@ -39,17 +40,17 @@ $libraries = @(
 )
 
 foreach ($lib in $libraries) {
-    Write-Host "Installing library: $lib" -ForegroundColor Cyan
+    Write-Host "Installing the library: $lib" -ForegroundColor Cyan
     arduino-cli lib install "$lib"
 }
 
-# Configure TFT_eSPI User_Setup.h for CARC_V4_ESP32S3_MINI
+# Set the CARC_V4_ESP32S3_MINI display pins in the TFT_eSPI file User_Setup.h
 $userDir = (arduino-cli config get directories.user 2>$null)
 if (-not $userDir) { $userDir = Join-Path $env:USERPROFILE "Documents\Arduino" }
 $userSetup = Join-Path $userDir "libraries\TFT_eSPI\User_Setup.h"
 
 if (Test-Path $userSetup) {
-    Write-Host "Configuring TFT_eSPI User_Setup.h for CARC v4 (ESP32-S3-mini)..." -ForegroundColor Cyan
+    Write-Host "Setting the CARC v4 display pins in User_Setup.h..." -ForegroundColor Cyan
     $content = Get-Content $userSetup -Raw
     if ($content -notmatch "CARC_V4_ESP32S3_MINI") {
         $carcPins = @"
@@ -65,12 +66,12 @@ if (Test-Path $userSetup) {
         $content = $content -replace "(?s)// For NodeMCU - use pin numbers.*?#define TFT_RST\s+PIN_D4[^\r\n]*", $carcPins
         $content = $content -replace "//#define USE_HSPI_PORT", "#define USE_HSPI_PORT"
         Set-Content -Path $userSetup -Value $content -NoNewline
-        Write-Host "Updated $userSetup" -ForegroundColor Green
+        Write-Host "Changed the file $userSetup" -ForegroundColor Green
     } else {
-        Write-Host "User_Setup.h already configured for CARC_V4_ESP32S3_MINI." -ForegroundColor Green
+        Write-Host "User_Setup.h already has the CARC v4 display pins." -ForegroundColor Green
     }
 } else {
-    Write-Warning "Could not find $userSetup. Please configure TFT_eSPI User_Setup.h manually (see README.md)."
+    Write-Warning "The file $userSetup is not found. Set the display pins by hand. See README.md."
 }
 
-Write-Host "`nSetup complete! Open NTP_Dual_Clock_MWRS_V4_x/NTP_Dual_Clock_MWRS_V4_x.ino in Arduino IDE." -ForegroundColor Green
+Write-Host "`nSetup is complete. Open NTP_Dual_Clock_MWRS_V4_x/NTP_Dual_Clock_MWRS_V4_x.ino in Arduino IDE." -ForegroundColor Green
